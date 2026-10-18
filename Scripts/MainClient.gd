@@ -382,7 +382,6 @@ func _on_Image_pressed() -> void:
 	imgboard.popup(Rect2i(Vector2(window_pos.x - ((window_size.x / 2.0) + scroll_v_size), window_pos.y), Vector2(window_size.x / 2.0 + scroll_v_size, window_size.y)))
 
 
-## TODO: Wrap around meta to the img resource so that we can set options for the static texture.
 func _on_Thumbnail_pressed(texture_path: String, file_path: String) -> void:
 	var options: Dictionary = { "name": file_path.get_file(), "file": file_path }
 	var data: Dictionary = { "path": texture_path, "width": str(thumbnail_min_size.x), "options": "underline=never tooltip='Open {name}' href={file}".format(options) }
@@ -408,16 +407,6 @@ func _on_Emoji_pressed() -> void:
 	emojiboard.popup(Rect2i(Vector2(window_pos.x - ((window_size.x / 2.0) + scroll_v_size), window_pos.y), Vector2(window_size.x / 2.0 + scroll_v_size, window_size.y)))
 
 
-## TODO: Add the rest of the emojis
-## TODO: Add their description on tooltips/hints
-##
-## TODO: Remove single emoji that's composed of 2+ emojis
-## i.e. a backspace deletes the entire emoji, not by parts
-## to do it, make a string array of emojis, and if it is
-## in it, delete the entire emoji by its string length
-##
-## Reason: So its easier for the user to edit text involving
-## these kind of emojis.
 func _on_Emoji_btn_pressed(emoji: String) -> void:
 	message_field.text += emoji
 
@@ -492,7 +481,7 @@ func _set_tabs() -> void:
 			_set_tabbar_tooltip(tab, tabbar)
 
 		if OS.is_debug_build() and print_tabbar_names == true:
-			print_rich("[b][color=green]✓[/color][/b] "+tabbar.get_parent().name+": "+tabbar.name)
+			print_rich("[b][color=green]✓[/color][/b] "+tabbar.get_parent().name+": "+tabbar.name	)
 
 	if OS.is_debug_build() and print_tabbar_names == true:
 		print("")
@@ -508,7 +497,7 @@ func _set_tabbar_tooltip(tab: TabContainer, tabbar: TabBar) -> void:
 
 
 ## Returns a 'PascalCase' string into 'Pascal Case' text.
-## [param text] is the string to check PascalCase naming convention with. A an space character is added before a substring if more than 1 uppercase letter is detected. 
+## [param text] is the string to check PascalCase naming convention with. A an space character is added before a substring if more than 1 uppercase letter is detected.
 func space_between_PascalCase(text: String) -> String:
 	for c in text:
 		if c.begins_with(c.capitalize()):
