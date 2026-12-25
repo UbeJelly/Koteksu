@@ -1,5 +1,6 @@
 @tool class_name MainClient extends Panel
 
+
 #region Variables
 enum Role { HOST, CLIENT }
 
@@ -26,11 +27,16 @@ var has_selected_text: bool = false
 var selected_text: String = "": get = get_selected_text, set = set_selected_text
 
 var main_path: String = OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)+"/Koteksu"
-var img_save: String = main_path+"/ImgList"
-var img_path: String = main_path+"/img"
+var img_save: String = main_path+"/ImgList"					## Where the save file of images are located. 
+var img_path: String = main_path+"/img"						## Where images are saved and loaded from.
 var images: PackedStringArray = []
 
 var supported_formats: PackedStringArray = ["png", "jpg", "jpeg", "webp", "svg", "bmp", "dds", "ktx", "exr", "hdr", "tga"]
+<<<<<<< HEAD
+=======
+
+var scroll_v_size: int = 20
+>>>>>>> 95fa7b3dacc8dbf1b14a862e1e68b1b98972a306
 
 var scroll_v_size: int = 28
 
@@ -89,6 +95,26 @@ func get_local_ip() -> String:
 	return ip
 
 
+func _ready() -> void:
+	address = get_local_ip()
+	address_field.text = address
+	_init_directory(img_path)
+	get_window().connect("files_dropped", Callable(self, "_on_files_dropped"))
+	multiplayer.connect("connected_to_server", Callable(self, "_on_connected"))
+	multiplayer.connect("peer_connected", Callable(self, "_on_peer_connected"))
+
+
+## Returns the local ip address of the machine.
+func get_local_ip() -> String:
+	var ip: String = ""
+	for _address in IP.get_local_addresses():
+		if "." in _address and not _address.begins_with("127.") and not _address.begins_with("169.254."):
+			if _address.begins_with("192.168.") or _address.begins_with("10.") or (_address.begins_with("172.") and int(_address.split(".")[1]) >= 16 and int(_address.split(".")[1]) <= 31):
+				ip = _address
+				break
+	return ip
+
+
 ## Initializes the directory for images.
 ## [param path] is the directory path to save and load images from.
 func _init_directory(path: String = "") -> void:
@@ -113,6 +139,7 @@ func check_images(path: String = "") -> void:
 				save_images(images)
 				images = load_images(img_save)
 			else:
+<<<<<<< HEAD
 				if OS.is_debug_build() and print_image_files == true:
 					print_rich("Loading images at [url underline=hover tooltip='Open directory at %s' href=%s.]%s[/url][wave]...[/wave]" % [img_path, img_path, img_path])
 
@@ -134,6 +161,25 @@ func check_images(path: String = "") -> void:
 					# For adding effects when hovering/unhovered
 					thumbnail.mouse_entered.connect(_on_Thumbnail_hovered.bind(thumbnail))
 					thumbnail.mouse_exited.connect(_on_Thumbnail_unhover.bind(thumbnail))
+=======
+				if print_image_files == true:
+					print("Loading images at %s ..." % img_path)
+	
+				for img_file in load_images(img_save):
+					if print_image_files == true:
+						print("✓ %s" % img_file)
+
+					var image = Image.load_from_file(img_path+"/"+img_file)
+					var texture = ImageTexture.create_from_image(image)
+					var thumbnail := TextureButton.new()
+
+					# Save images as resource to load by valid resource paths
+					var texture_res_path: String = "user://%s.res" % img_file
+					ResourceSaver.save(texture, texture_res_path)
+
+					# Bind _on_Thumbnail_pressed & its args to TextureButton.pressed signal
+					thumbnail.pressed.connect(_on_Thumbnail_pressed.bind(texture_res_path))
+>>>>>>> 95fa7b3dacc8dbf1b14a862e1e68b1b98972a306
 
 					thumbnail.texture_normal = texture
 					thumbnail.name = img_file
@@ -143,8 +189,13 @@ func check_images(path: String = "") -> void:
 					thumbnail.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 					imggrid.add_child(thumbnail, true)
 
+<<<<<<< HEAD
 				if OS.is_debug_build() and print_image_files == true:
 					print_rich("[b][color=green][pulse]Loading images completed![/pulse][/color][/b]\n")
+=======
+				if print_image_files == true:
+					print("Loading images completed!\n")
+>>>>>>> 95fa7b3dacc8dbf1b14a862e1e68b1b98972a306
 
 
 ## Saves an array of images into a file.
@@ -164,7 +215,10 @@ func load_images(save_file: String) -> PackedStringArray:
 
 
 ## Called when files are dropped on the window.
+<<<<<<< HEAD
 ## [param files_paths] is an array of file paths to drop on the window.
+=======
+>>>>>>> 95fa7b3dacc8dbf1b14a862e1e68b1b98972a306
 func _on_files_dropped(files_paths: PackedStringArray) -> void:
 	for path in files_paths:
 		var file: String = path.get_file()
@@ -382,6 +436,7 @@ func _on_Image_pressed() -> void:
 	imgboard.popup(Rect2i(Vector2(window_pos.x - ((window_size.x / 2.0) + scroll_v_size), window_pos.y), Vector2(window_size.x / 2.0 + scroll_v_size, window_size.y)))
 
 
+<<<<<<< HEAD
 func _on_Thumbnail_pressed(texture_path: String, file_path: String) -> void:
 	var options: Dictionary = { "name": file_path.get_file(), "file": file_path }
 	var data: Dictionary = { "path": texture_path, "width": str(thumbnail_min_size.x), "options": "underline=never tooltip='Open {name}' href={file}".format(options) }
@@ -505,6 +560,11 @@ func space_between_PascalCase(text: String) -> String:
 		else:
 			text += c
 	return text.trim_prefix(text.left(text.find(" "))).strip_edges()
+=======
+func _on_Thumbnail_pressed(texture_path: String) -> void:
+	var data: Dictionary = { "path": texture_path, "width": str(thumbnail_min_size.x) }
+	_message_rpc.rpc(username, "[img={width}]{path}[/img]\n".format(data))
+>>>>>>> 95fa7b3dacc8dbf1b14a862e1e68b1b98972a306
 
 
 func _notification(what: int) -> void:
